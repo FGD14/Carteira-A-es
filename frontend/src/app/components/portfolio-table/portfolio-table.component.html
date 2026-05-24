@@ -1,0 +1,182 @@
+<div class="portfolio-wrapper">
+  <!-- HEADER -->
+  <header class="portfolio-header">
+    <div class="header-left">
+      <div class="logo-mark">📈</div>
+      <div class="header-text">
+        <h1>Carteira de Ações</h1>
+        <span class="subtitle">Monitorização em tempo real</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="carregarPortfolio()" [disabled]="carregando">
+        <span class="icon">⟳</span>
+        Atualizar
+      </button>
+      <label class="btn btn-secondary" title="Importar JSON">
+        <span class="icon">↑</span>
+        Importar JSON
+        <input type="file" accept=".json" (change)="importarJSON($event)" hidden>
+      </label>
+      <button class="btn btn-primary" (click)="mostrarFormulario = true">
+        <span class="icon">+</span>
+        Nova Ação
+      </button>
+    </div>
+  </header>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-cards" *ngIf="!carregando && !erro">
+    <div class="card card-aquisicao">
+      <span class="card-label">Valor de Aquisição</span>
+      <span class="card-value">{{ totais.totalAquisicao | number:'1.2-2' }} <small>USD</small></span>
+    </div>
+    <div class="card card-atual">
+      <span class="card-label">Valor Atual</span>
+      <span class="card-value">{{ totais.totalAtual | number:'1.2-2' }} <small>USD</small></span>
+    </div>
+    <div class="card" [ngClass]="getVariacaoClass(totais.variacaoTotal)">
+      <span class="card-label">Variação Total</span>
+      <span class="card-value variacao-value">
+        {{ getVariacaoSinal(totais.variacaoTotal) }}{{ totais.variacaoTotal | number:'1.2-2' }}%
+      </span>
+      <span class="card-pl">
+        {{ getVariacaoSinal(totais.totalAtual - totais.totalAquisicao) }}{{ (totais.totalAtual - totais.totalAquisicao) | number:'1.2-2' }} USD
+      </span>
+    </div>
+    <div class="card card-info">
+      <span class="card-label">Nº de Posições</span>
+      <span class="card-value">{{ acoes.length }}</span>
+      <span class="card-sub" *ngIf="ultimaAtualizacao">
+        Atualizado: {{ ultimaAtualizacao | date:'HH:mm:ss' }}
+      </span>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" *ngIf="carregando">
+    <div class="spinner"></div>
+    <p>A carregar cotações...</p>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-state" *ngIf="erro">
+    <div class="error-icon">⚠️</div>
+    <p>{{ erro }}</p>
+    <button class="btn btn-primary" (click)="carregarPortfolio()">Tentar novamente</button>
+  </div>
+
+  <!-- EMPTY -->
+  <div class="empty-state" *ngIf="!carregando && !erro && acoes.length === 0">
+    <div class="empty-icon">📊</div>
+    <h3>Carteira vazia</h3>
+    <p>Adicione ações manualmente ou importe um ficheiro JSON.</p>
+    <button class="btn btn-primary" (click)="mostrarFormulario = true">Adicionar primeira ação</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-container" *ngIf="!carregando && !erro && acoes.length > 0">
+    <table class="portfolio-table">
+      <thead>
+        <tr>
+          <th>Ticker</th>
+          <th>Empresa</th>
+          <th>Data Compra</th>
+          <th class="text-right">QT</th>
+          <th class="text-right">PU (USD)</th>
+          <th class="text-right">Total Compra</th>
+          <th class="text-right">Cotação do Dia</th>
+          <th class="text-right">Valor Atual</th>
+          <th class="text-right">Variação (%)</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let acao of acoes" class="table-row">
+          <td>
+            <span class="ticker-badge">{{ acao.ticker }}</span>
+          </td>
+          <td class="empresa-cell">{{ acao.empresa }}</td>
+          <td>{{ acao.dataCompra | date:'dd/MM/yyyy' }}</td>
+          <td class="text-right">{{ acao.quantidade }}</td>
+          <td class="text-right">{{ acao.precoCompra | number:'1.2-2' }}</td>
+          <td class="text-right col-calculado">{{ acao.totalCompra | number:'1.2-2' }}</td>
+          <td class="text-right">{{ acao.cotacaoAtual | number:'1.2-2' }}</td>
+          <td class="text-right col-calculado">{{ acao.totalAtual | number:'1.2-2' }}</td>
+          <td class="text-right">
+            <span class="variacao-badge" [ngClass]="getVariacaoClass(acao.variacao)">
+              {{ getVariacaoSinal(acao.variacao) }}{{ acao.variacao | number:'1.2-2' }}%
+            </span>
+          </td>
+          <td class="text-center actions-cell">
+            <button class="btn-icon edit" (click)="editarAcao(acao)" title="Editar">✏️</button>
+            <button class="btn-icon delete" (click)="eliminarAcao(acao._id!)" title="Eliminar">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td colspan="3" class="total-label">TOTAL</td>
+          <td></td>
+          <td></td>
+          <td class="text-right total-value">{{ totais.totalAquisicao | number:'1.2-2' }}</td>
+          <td></td>
+          <td class="text-right total-value">{{ totais.totalAtual | number:'1.2-2' }}</td>
+          <td class="text-right">
+            <span class="variacao-badge" [ngClass]="getVariacaoClass(totais.variacaoTotal)">
+              {{ getVariacaoSinal(totais.variacaoTotal) }}{{ totais.variacaoTotal | number:'1.2-2' }}%
+            </span>
+          </td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- MODAL - FORMULÁRIO -->
+  <div class="modal-overlay" *ngIf="mostrarFormulario" (click)="fecharFormulario()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ modoEdicao ? 'Editar Ação' : 'Adicionar Ação' }}</h2>
+        <button class="modal-close" (click)="fecharFormulario()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Ticker *</label>
+            <input type="text" [(ngModel)]="novaAcao.ticker" placeholder="Ex: MSFT" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label>Empresa *</label>
+            <input type="text" [(ngModel)]="novaAcao.empresa" placeholder="Ex: Microsoft" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label>Mercado</label>
+            <input type="text" [(ngModel)]="novaAcao.mercado" placeholder="Ex: NASDAQ" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Data de Compra *</label>
+            <input type="date" [(ngModel)]="novaAcao.dataCompra" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label>Quantidade *</label>
+            <input type="number" [(ngModel)]="novaAcao.quantidade" min="1" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label>Preço de Compra (USD) *</label>
+            <input type="number" [(ngModel)]="novaAcao.precoCompra" min="0" step="0.01" class="form-input" required>
+          </div>
+        </div>
+        <div class="form-preview" *ngIf="novaAcao.quantidade && novaAcao.precoCompra">
+          <span>Total de aquisição: <strong>{{ (novaAcao.quantidade * novaAcao.precoCompra) | number:'1.2-2' }} USD</strong></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="fecharFormulario()">Cancelar</button>
+        <button class="btn btn-primary" (click)="guardarAcao()">
+          {{ modoEdicao ? 'Guardar alterações' : 'Adicionar à carteira' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

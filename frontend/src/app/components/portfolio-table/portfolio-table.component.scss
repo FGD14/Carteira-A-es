@@ -1,0 +1,393 @@
+/* ===================================================
+   PORTFOLIO ACOES - DARK FINANCIAL DASHBOARD THEME
+   =================================================== */
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #0a0e1a;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+.portfolio-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* ---- HEADER ---- */
+.portfolio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-mark {
+  font-size: 2rem;
+  filter: drop-shadow(0 0 12px rgba(0, 212, 170, 0.6));
+}
+
+.header-text h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: 0.03em;
+}
+
+.subtitle {
+  font-size: 0.72rem;
+  color: #4a5568;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---- BUTTONS ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .icon { font-size: 1rem; }
+}
+
+.btn-primary {
+  background: #00d4aa;
+  color: #0a0e1a;
+  &:hover:not(:disabled) { background: #00ebb8; box-shadow: 0 0 16px rgba(0, 212, 170, 0.4); }
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.06);
+  color: #a0aec0;
+  border: 1px solid rgba(255,255,255,0.1);
+  &:hover:not(:disabled) { background: rgba(255,255,255,0.1); color: #fff; }
+}
+
+/* ---- CARDS ---- */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &.positivo {
+    border-color: rgba(0, 212, 170, 0.3);
+    background: rgba(0, 212, 170, 0.05);
+    .variacao-value { color: #00d4aa; }
+  }
+  &.negativo {
+    border-color: rgba(255, 82, 82, 0.3);
+    background: rgba(255, 82, 82, 0.05);
+    .variacao-value { color: #ff5252; }
+  }
+  &.neutro { .variacao-value { color: #a0aec0; } }
+}
+
+.card-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #4a5568;
+}
+
+.card-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ffffff;
+  small { font-size: 0.75rem; color: #4a5568; font-weight: 400; }
+}
+
+.card-pl {
+  font-size: 0.78rem;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.card-sub {
+  font-size: 0.68rem;
+  color: #4a5568;
+}
+
+/* ---- STATES ---- */
+.loading-state, .error-state, .empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: #4a5568;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(0, 212, 170, 0.2);
+  border-top-color: #00d4aa;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-icon, .error-icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+.error-state p { color: #ff5252; margin-bottom: 16px; }
+
+.empty-state h3 { color: #a0aec0; margin: 0 0 8px; }
+.empty-state p { margin: 0 0 20px; font-size: 0.85rem; }
+
+/* ---- TABLE ---- */
+.table-container {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+.portfolio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+
+  th {
+    background: rgba(255,255,255,0.03);
+    color: #4a5568;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .table-row {
+    transition: background 0.15s;
+    &:hover { background: rgba(255,255,255,0.03); }
+    &:last-child td { border-bottom: none; }
+  }
+}
+
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+
+.col-calculado {
+  color: #63b3ed !important;
+  font-weight: 600;
+}
+
+.ticker-badge {
+  display: inline-block;
+  background: rgba(0, 212, 170, 0.12);
+  color: #00d4aa;
+  border: 1px solid rgba(0, 212, 170, 0.25);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.empresa-cell { color: #a0aec0; }
+
+.variacao-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  &.positivo { color: #00d4aa; background: rgba(0, 212, 170, 0.1); }
+  &.negativo { color: #ff5252; background: rgba(255, 82, 82, 0.1); }
+  &.neutro { color: #a0aec0; background: rgba(160, 174, 192, 0.1); }
+}
+
+/* ---- TOTAL ROW ---- */
+.total-row {
+  background: rgba(255,255,255,0.03) !important;
+
+  td {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-weight: 700;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .total-label {
+    color: #4a5568;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    text-align: right;
+  }
+
+  .total-value {
+    color: #63b3ed;
+    font-size: 0.95rem;
+  }
+}
+
+/* ---- ACTION BUTTONS ---- */
+.actions-cell { display: flex; justify-content: center; gap: 8px; }
+
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background 0.15s;
+  opacity: 0.5;
+
+  &:hover { opacity: 1; background: rgba(255,255,255,0.07); }
+}
+
+/* ---- MODAL ---- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.modal-box {
+  background: #111827;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 560px;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+
+  h2 { margin: 0; font-size: 1rem; color: #fff; }
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: #4a5568;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  &:hover { color: #fff; background: rgba(255,255,255,0.07); }
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 480px) { grid-template-columns: 1fr; }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #4a5568;
+  }
+}
+
+.form-input {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.85rem;
+  transition: border-color 0.2s;
+
+  &:focus {
+    outline: none;
+    border-color: #00d4aa;
+    background: rgba(0, 212, 170, 0.04);
+  }
+
+  &::placeholder { color: #2d3748; }
+}
+
+.form-preview {
+  margin-top: 16px;
+  padding: 12px;
+  background: rgba(99, 179, 237, 0.05);
+  border: 1px solid rgba(99, 179, 237, 0.15);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #a0aec0;
+
+  strong { color: #63b3ed; }
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
